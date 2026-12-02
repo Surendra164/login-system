@@ -10,7 +10,7 @@ const app = express();
 app.use(cors({
   origin: [
     'http://localhost:5173',
-    'https://login-system-frontend-lemon.vercel.app'
+    'https://login-system-rs7i-22xtql9yw-surendra21.vercel.app'
   ],
   credentials: true
 }));
