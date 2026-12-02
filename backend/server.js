@@ -1,3 +1,4 @@
+
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import express from 'express';
@@ -5,28 +6,46 @@ import connectDB from './config/db.js';
 import authRoutes from './routes/authRoutes.js';
 
 const app = express();
-const PORT = 3000;
 
-app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:5173', credentials: true }));
+app.use(cors({
+  origin: [
+    'http://localhost:5173',
+    'https://login-system-frontend-lemon.vercel.app'
+  ],
+  credentials: true
+}));
+
 app.use(express.json());
 app.use(cookieParser());
+
+// Connect to MongoDB
+app.use(async (request, response, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (error) {
+    console.error('Database connection failed:', error);
+    response.status(500).json({
+      message: 'Database connection failed'
+    });
+  }
+});
+
 app.use('/api/auth', authRoutes);
 
 app.get('/api/health', (request, response) => {
-  response.json({ message: 'Backend is running successfully' });
+  response.json({
+    message: 'Backend is running successfully'
+  });
 });
 
-async function startServer() {
-  try {
-    await connectDB();
+export default app;
 
-    app.listen(PORT, () => {
-      console.log(`Backend server is running on port ${PORT}`);
-    });
-  } catch (error) {
-    console.error('Server startup failed:', error.message);
-    process.exit(1);
-  }
+
+if (process.env.NODE_ENV !== 'production') {
+  const PORT = 3000;
+
+  app.listen(PORT, () => {
+    console.log(`Backend server is running on port ${PORT}`);
+  });
 }
-
-startServer();
